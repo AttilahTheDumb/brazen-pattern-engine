@@ -2,6 +2,7 @@ services:
   - type: web
     name: brazen-pattern-engine-api
     runtime: docker
+    autoDeployTrigger: checksPass
     plan: free
     healthCheckPath: /api/health
     envVars:

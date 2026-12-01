@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def authorised(self) -> bool:
         secret = os.environ.get("BRAZEN_API_SECRET", "")
-        if self.path == "/api/health":
+        if self.command == "GET" and urlparse(self.path).path == "/api/health":
             return True
         if not secret:
             bound_host = str(self.server.server_address[0])

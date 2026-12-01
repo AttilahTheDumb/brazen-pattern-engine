@@ -53,3 +53,14 @@ def test_example_conforms_to_published_schema():
     jsonschema.validate(record, schema)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({**record, "recordId": "invalid"}, schema)
+
+
+def test_authenticated_round_trip_and_invalid_tolerance(api):
+    headers = {"Authorization": "Bearer synthetic-test-value"}
+    pattern = json.loads(Path("examples/pattern.json").read_text())
+    status, _, first = api("POST", "/api/hash-pattern", json.dumps(pattern), **headers)
+    assert status == 200
+    assert json.loads(first)["patternHash"] == json.loads(api("POST", "/api/hash-pattern", json.dumps(pattern), **headers)[2])["patternHash"]
+    status, _, _ = api("POST", "/api/validate-fit", '{"record": {}, "toleranceFitMm": true}', **headers)
+    assert status == 400
+    assert api("POST", "/api/health", "{}")[0] == 401

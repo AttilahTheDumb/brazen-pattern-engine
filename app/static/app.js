@@ -1,6 +1,7 @@
 (() => {
   const API_BASE = String(window.BRAZEN_API_BASE || '').replace(/\/$/, '');
-  let API_TOKEN = sessionStorage.getItem('brazen_api_token') || '';
+  sessionStorage.removeItem('brazen_api_token');
+  let API_TOKEN = '';
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
   const state = { study: null, fit: null, pattern: null, svg: null };
@@ -35,10 +36,10 @@
   }
 
   function connectApi() {
-    if (!API_BASE) { toast('Local mode is same-origin; no API token is required.'); return; }
+
     const token = window.prompt('Enter the Render API token for this browser session. It is kept in session memory only.');
     if (!token) return;
-    API_TOKEN = token.trim(); sessionStorage.setItem('brazen_api_token', API_TOKEN); $('#connection-status').innerHTML = '<span class="signal-dot"></span>API connected'; toast('API token stored for this browser session.');
+    API_TOKEN = token.trim(); $('#connection-status').innerHTML = '<span class="signal-dot"></span>Token entered'; toast('API token retained until this page closes or reloads.');
   }
   async function checkHealth() { try { await api('/api/health'); } catch (error) { $('#connection-status').innerHTML = '<span class="signal-dot amber-dot"></span>API offline'; } }
 
