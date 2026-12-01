@@ -38,3 +38,7 @@ The static UI never embeds the secret. The **Connect API** control stores a toke
 6. Verify health, sample load, fit validation, pattern hashing and SVG preview from the public UI.
 
 Do not publish the UI before the API is deployed, or it will display an offline/authentication state. Do not make the API unauthenticated.
+
+Pull requests run the engine suite and verify the approved fixture hashes. Review fixture provenance before updating a digest. Use invented subjects only. Keep customer measurements, workshop records and fitting photographs outside this checkout. Pages deployment requires a successful test job on main. Render has a separate release path. Confirm its CI gating and restore the previous successful image in staging before promoting a backend change. Public health alone does not exercise authenticated operations.
+
+For a private migration, preserve the current commit, deployment IDs and a restricted mirror including tags. Publish the reviewed static allowlist from a clean history, retaining only synthetic data. Verify the preview origin, API connectivity and rollback first. Reauthorize Render for the private source and check Pages eligibility before changing visibility. Previously distributed source may still exist in clones.
