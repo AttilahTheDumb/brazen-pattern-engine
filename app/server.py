@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hmac
 import json
+import math
 import mimetypes
 import os
 import sys
@@ -61,12 +63,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def authorised(self) -> bool:
         secret = os.environ.get("BRAZEN_API_SECRET", "")
-        if self.path == "/api/health":
+        if self.command == "GET" and urlparse(self.path).path == "/api/health":
             return True
         if not secret:
             bound_host = str(self.server.server_address[0])
             return bound_host in {"127.0.0.1", "::1", "localhost"}
-        return self.headers.get("Authorization", "") == f"Bearer {secret}"
+        return hmac.compare_digest(self.headers.get("Authorization", "").encode(), f"Bearer {secret}".encode())
 
     def send_file(self, path: Path) -> None:
         if not path.is_file() or STATIC not in path.parents:
@@ -135,8 +137,10 @@ class Handler(BaseHTTPRequestHandler):
             if route == "/api/validate-fit":
                 record = payload.get("record")
                 tolerance = payload.get("toleranceFitMm")
-                if not isinstance(record, dict) or not isinstance(tolerance, (int, float)):
+                if not isinstance(record, dict) or type(tolerance) not in (int, float):
                     raise ValueError("record and toleranceFitMm are required")
+                if not math.isfinite(tolerance) or tolerance < 0:
+                    raise ValueError("toleranceFitMm must be finite and nonnegative")
                 errors = validate_fit_correction(record, tolerance_fit_mm=float(tolerance))
                 self.send_json(response_payload("PASS" if not errors else "FAIL", errors=errors, trainable=is_trainable_correction(record, tolerance_fit_mm=float(tolerance))))
                 return

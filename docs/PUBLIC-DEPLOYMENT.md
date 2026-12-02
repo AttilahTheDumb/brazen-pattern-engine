@@ -1,40 +1,13 @@
-# Public deployment handoff
+# Public study and local console
 
-## Static UI
+GitHub Pages publishes the single reviewed file at `demo/index.html`. It displays two invented measurements. The page can be opened directly from disk. Its content security policy blocks outbound connections. The Pages workflow copies only that file and creates the Pages marker after the engine tests pass.
 
-GitHub Pages workflow: `.github/workflows/pages.yml`.
+Run `python -m app.server` locally for the working pattern editor and API. Keep private measurement records and fitting photographs outside this repository.
 
-Expected URL after the first successful Pages deployment:
+## Hosting and recovery
 
-`https://attilahthedumb.github.io/brazen-pattern-engine/`
+Render is a separate service with its own credentials and deployment lifecycle. Removing a browser connection leaves the remote service running until its operator retires it. Verify account ownership before submitting private material or changing the backend. A health response alone cannot establish ownership.
 
-The workflow publishes only `app/static/`. It does not publish Python source or engine internals as a runtime.
+Before making the source private, preserve a restricted repository backup and decide whether to keep the public study online. To keep it, serve only the reviewed demo file from a separate clean history and verify the new URL. To retire it, record the current Pages URL and last successful deployment. A previous public clone may retain the kernel after a visibility change.
 
-## API
-
-Render Blueprint: `render.yaml`.
-
-Expected API URL:
-
-`https://brazen-pattern-engine-api.onrender.com`
-
-The Render service:
-
-- binds to the platform-provided `PORT`;
-- exposes only `/api/*` and no persistent user data store;
-- uses a generated `BRAZEN_API_SECRET` in public mode;
-- permits CORS only from the GitHub Pages origin;
-- requires `Authorization: Bearer <secret>` for API operations; `/api/health` remains public for health checks.
-
-The static UI never embeds the secret. The **Connect API** control stores a token only in the browser session and sends it over HTTPS to Render.
-
-## Publish sequence
-
-1. Create/push the GitHub repository.
-2. Enable GitHub Pages using GitHub Actions.
-3. Deploy the Render Blueprint from the repository.
-4. Confirm the Render service URL and generated API secret.
-5. Open the Pages URL and use **Connect API** with the Render secret.
-6. Verify health, sample load, fit validation, pattern hashing and SVG preview from the public UI.
-
-Do not publish the UI before the API is deployed, or it will display an offline/authentication state. Do not make the API unauthenticated.
+For rollback, retain the previous Pages artifact and deployment identifier. Restoring the former interactive console would reconnect browsers to its configured backend. Verify control of that backend before restoring the connection.
